@@ -1,28 +1,32 @@
+import { NavLink, useNavigate } from "react-router-dom";
 
-import { Link, useNavigate } from "react-router-dom";
+function Sidebar({ onLogout }) {
+  const navigate = useNavigate();
 
-function Sidebar() {
-    const navigate = useNavigate();
+  const logout = () => {
+    onLogout?.();
+    navigate("/", { replace: true });
+  };
 
-    const logout = () => {
-        localStorage.removeItem("loggedIn");
-        navigate("/");
-    };
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <h2>Loan Tracker</h2>
+        <span className="brand-sub">8% Reducing Balance</span>
+      </div>
 
-    return (
-        <aside className="sidebar">
-            <h2>Loan Tracker</h2>
+      <nav className="sidebar-nav">
+        <NavLink to="/dashboard">Dashboard</NavLink>
+        <NavLink to="/members">Members</NavLink>
+        <NavLink to="/loans">Loans</NavLink>
+        <NavLink to="/reports">Reports</NavLink>
+      </nav>
 
-            <nav>
-                <Link to="/dashboard">Dashboard</Link>
-                <Link to="/members">Members</Link>
-                <Link to="/loans">Loans</Link>
-                <Link to="/reports">Reports</Link>
-            </nav>
-
-            <button onClick={logout}>Logout</button>
-        </aside>
-    );
+      <button className="btn btn-secondary logout-btn" onClick={logout}>
+        Logout
+      </button>
+    </aside>
+  );
 }
 
 export default Sidebar;

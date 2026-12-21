@@ -1,5 +1,5 @@
-
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -9,40 +9,62 @@ import LoanDetails from "./pages/LoanDetails";
 import Reports from "./pages/Reports";
 
 function App() {
-    const isLoggedIn = localStorage.getItem("loggedIn");
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    () => localStorage.getItem("loggedIn") === "true"
+  );
 
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Login />} />
+  const handleLogin = () => {
+    localStorage.setItem("loggedIn", "true");
+    setIsLoggedIn(true);
+  };
 
-                <Route
-                    path="/dashboard"
-                    element={isLoggedIn ? <Dashboard /> : <Navigate to="/" />}
-                />
+  const handleLogout = () => {
+    localStorage.removeItem("loggedIn");
+    setIsLoggedIn(false);
+  };
 
-                <Route
-                    path="/members"
-                    element={isLoggedIn ? <Members /> : <Navigate to="/" />}
-                />
+  const protect = (element) =>
+    isLoggedIn ? element : <Navigate to="/" replace />;
 
-                <Route
-                    path="/loans"
-                    element={isLoggedIn ? <Loans /> : <Navigate to="/" />}
-                />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            isLoggedIn ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Login onLogin={handleLogin} />
+            )
+          }
+        />
 
-                <Route
-                    path="/loans/:id"
-                    element={isLoggedIn ? <LoanDetails /> : <Navigate to="/" />}
-                />
+        <Route
+          path="/dashboard"
+          element={protect(<Dashboard onLogout={handleLogout} />)}
+        />
+        <Route
+          path="/members"
+          element={protect(<Members onLogout={handleLogout} />)}
+        />
+        <Route
+          path="/loans"
+          element={protect(<Loans onLogout={handleLogout} />)}
+        />
+        <Route
+          path="/loans/:id"
+          element={protect(<LoanDetails onLogout={handleLogout} />)}
+        />
+        <Route
+          path="/reports"
+          element={protect(<Reports onLogout={handleLogout} />)}
+        />
 
-                <Route
-                    path="/reports"
-                    element={isLoggedIn ? <Reports /> : <Navigate to="/" />}
-                />
-            </Routes>
-        </BrowserRouter>
-    );
+        <Route path="*" element={<Navigate to={isLoggedIn ? "/dashboard" : "/"} replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App;
